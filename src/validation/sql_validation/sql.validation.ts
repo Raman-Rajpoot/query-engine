@@ -1,24 +1,36 @@
+
 import { astBuilder } from "./ast_builder.js";
 import { syntexValidation } from "./sql_syntex.validation.js";
 import { parameterValidation } from "./sql_parameter.validation.js";
 
-import { QueryValidater } from "../../types/validater.type.js";
+import type { QueryValidater } from "../../types/validater.type.js";
+import type { AST } from "node-sql-parser";
 
-export function sqlValidation(sql: string, schema : Map<string, string[]>) : QueryValidater{
-     
-    const { columnList, ast } = astBuilder(sql);
+import { BaseValidator } from "../base.validation.js";
 
-    const syntexCheck : QueryValidater = syntexValidation(ast);
+export class SQLValidator extends BaseValidator {
 
-    if(!syntexCheck.result){
-        throw new Error(syntexCheck.error);
+    private columnList: string[] = [];
+
+    protected async astBuilder(sql: string): Promise<AST | AST[]> {
+
+        const { columnList, ast } = astBuilder(sql);
+
+        this.columnList = columnList;
+
+        return ast;
     }
 
-    const parameterCheck : QueryValidater = parameterValidation(columnList, schema);
+    protected syntaxValidation(ast: AST | AST[]): QueryValidater {
 
-    if(!parameterCheck.result){
-        throw new Error(parameterCheck.error);
+        return syntexValidation(ast);
     }
 
-    return {result : true, success : "sql is validated"}
+    protected parameterValidation(
+        ast: AST | AST[],
+        schema: Map<string, string[]>
+    ): QueryValidater {
+
+        return parameterValidation(this.columnList, schema);
+    }
 }
