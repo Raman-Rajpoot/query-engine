@@ -63,9 +63,3 @@ export type SchemaDocument = {
 };
 
 export type DatabaseSchema = Record<string, SchemaTable>;
-
-export type QueryValidater = {
-    result : boolean;
-    error?: string ;
-    success?: string;
-}

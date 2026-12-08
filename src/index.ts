@@ -5,6 +5,8 @@ import  dbConnection  from "./database/connection.js";
 import schemaDiscovery from "./database/schema-discovery.js";
 import { generateSQL } from "./generation/sql-generator.js";
 import { executeQuery } from "./execution/query-executor.js";
+import { astBuilder } from "./validation/sql_validation/ast_builder.js";
+import { ragQuery } from "./retrieval/rag.js";
 
 // ;
 
@@ -27,9 +29,16 @@ app.listen(port, async () => {
     const check  =await dbConnection.checkConnnection(pool)
     console.log("Check Connection : ", check)
     // const result = await schemaDiscovery(pool)
-    const result = await generateSQL(pool, query);
+     const schema = await ragQuery(pool, query);
+    
+        console.log("Schema : ", schema);
+    const result = await generateSQL(pool, query, "public", schema);
     console.log(result)
+    const ast =  astBuilder(result)
 
+    for(const itm in ast){
+        console.log(itm)
+    }
     const result2 = await executeQuery(pool, result);
     console.log(result2)
 }

@@ -5,14 +5,21 @@ import type { SchemaColumn, SchemaRelationship, SchemaDocument } from "../types/
 export async function formatSchema(
     schema: DatabaseSchema,
     schemaType: string = "public"
-): Promise<SchemaDocument[]> {
+): Promise<{
+    documents: SchemaDocument[];
+    tableMap: Map<string, string[]>;
+}> {
 
     const documents: SchemaDocument[] = [];
+    const tableMap = new Map();
+    
 
     for (const table of Object.values(schema)) {
-
+        const columnArray = [];
         const columns: SchemaColumn[] = [];
         const relationships: SchemaRelationship[] = [];
+       
+      
 
         for (const column of table.column) {
 
@@ -20,7 +27,8 @@ export async function formatSchema(
                 name: column.column_name,
                 type: column.data_type
             };
-
+            columnArray.push(column.column_name);
+            
             if (column.is_nullable === "NO") {
                 columnInfo.nullable = false;
             } else {
@@ -65,9 +73,10 @@ export async function formatSchema(
             relationships,
             description
         });
+        tableMap.set(table.table_name, columnArray)
     }
 
     console.log("Formatted schema documents:", documents);
 
-    return documents;
+    return {documents, tableMap};
 }

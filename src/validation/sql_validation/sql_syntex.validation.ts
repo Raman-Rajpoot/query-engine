@@ -1,8 +1,7 @@
-import type { QueryValidater } from '../../types/schema.type.js';
-import { Parser } from 'node-sql-parser';
+import type { QueryValidater } from '../../types/validater.type.js';
 import type {AST} from 'node-sql-parser';
 
-export function checkSelectQuery(ast : AST | AST[]) : QueryValidater {
+export function syntexValidation(ast : AST | AST[]) : QueryValidater {
 
 
    if(ast === undefined){
